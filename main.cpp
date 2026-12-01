@@ -1,4 +1,3 @@
-
 #include "progression.h"
 #include "game.h"
 #include "hero_screen.h"
@@ -133,7 +132,7 @@ void drawGame(const Player& player,
     vector<string> field(HEIGHT,string(WIDTH,' '));
 
     for (const Enemy& enemy : enemies) {
-        field[enemy.y][enemy.x] = 'e';
+        field[enemy.y][enemy.x] = enemySymbol(enemy.type);
     }
 
     drawWeapons(field,battle);
@@ -157,7 +156,7 @@ void drawGame(const Player& player,
         detail="Arc "+to_string(2*player.arcDegrees)+" deg  Knockback "+to_string(player.push);
     centerText(HEIGHT+3,detail+"  Kills "+to_string(player.kills));
     centerText(HEIGHT+4,player.upgrades ? "Choose upgrade: 1 - 6" : "WASD Move   SPACE Dash   Q Quit");
-    centerText(HEIGHT+5,"@ You     e Enemy");
+    centerText(HEIGHT+5,"@ You  e Enemy  z Zombie  b Bat");
     cout.flush();
 }
 
@@ -282,7 +281,7 @@ bool playRound() {
         }
 
         // Движение врагов
-        if (chrono::milliseconds(350) <= now - lastEnemyMove) {
+        if (chrono::milliseconds(ENEMY_STEP_MS) <= now - lastEnemyMove) {
             updateEnemies(player, enemies);
             lastEnemyMove = now;
         }
@@ -303,7 +302,7 @@ bool playRound() {
         // Появление врагов
         if (chrono::seconds(3) <= now - lastSpawn) {
             spawnEnemy(enemies);
-            enemies.back().hp = player.level;
+            enemies.back().hp += player.level - 1;   // у обычного врага hp = уровень, у зомби на 1 больше
             lastSpawn = now;
         }
 

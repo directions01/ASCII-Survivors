@@ -44,7 +44,7 @@ inline void paintField(const string& row, bool menu) {
     for (char ch : row) {
         int ink = 250;
         if (ch=='@') ink=117;
-        else if (ch=='e') ink=210;
+        else if (ch=='e' || ch=='z' || ch=='b') ink=210;
         else if (!menu && (ch=='o' || ch==':' || ch=='*')) ink=177;
         else if (!menu && (ch=='/' || ch=='>' || ch=='<' || ch=='-' || ch=='v' || ch=='^')) ink=222;
         else if (menu && (ch=='|' || ch=='[' || ch==']')) ink=79;

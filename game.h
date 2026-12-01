@@ -1,4 +1,3 @@
-
 #ifndef GAME_H
 #define GAME_H
 
@@ -19,6 +18,20 @@ enum Hero { Mage, Archer, Swordsman };
 inline unsigned nextEnemyId() {
     static unsigned id = 0;
     return ++id;
+}
+
+// Виды врагов
+enum EnemyType { NormalEnemy, ZombieEnemy, BatEnemy };
+
+// Как часто (в мс) вызывается updateEnemies. Обычный враг и зомби делают шаг
+// на каждый второй вызов (раз в 350 мс), летучая мышь - на каждый (раз в 175 мс).
+const int ENEMY_STEP_MS = 175;
+
+// Символ врага на поле
+inline char enemySymbol(EnemyType type) {
+    if (type == ZombieEnemy) return 'z';
+    if (type == BatEnemy) return 'b';
+    return 'e';
 }
 
 struct Player {
@@ -48,6 +61,8 @@ struct Enemy {
     int y;
     int hp = 1;
     unsigned id = nextEnemyId();
+    EnemyType type = NormalEnemy;
+    int moveCounter = 0;   // сколько раз враг "получал право" на ход
 };
 
 void drawGame(const Player& player,
