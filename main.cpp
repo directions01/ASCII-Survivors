@@ -1,4 +1,5 @@
 
+#include "progression.h"
 #include "game.h"
 
 #include <termios.h>
@@ -77,6 +78,9 @@ void drawGame(const Player& player,
          << " | Enemies: " << enemies.size()
          << "                  \n\n";
 
+    cout << "Level: " << player.level << " | XP: " << player.xp << "/" << player.xpNeeded
+         << " | Damage: " << 1 + player.bonusDamage << "\033[K\n";
+
     char field[HEIGHT][WIDTH];
 
     for (int y = 0; y < HEIGHT; y++) {
@@ -100,6 +104,14 @@ void drawGame(const Player& player,
 
     cout << "\nWASD - Move | Q - Quit       \n";
     cout << "Auto attack enabled         \n";
+
+    cout << "\033[K";
+    if (player.upgrades > 0) {
+        cout << "Level up! 1: +1 damage | 2: +3 HP";
+        if (player.attackBonusMs < 400)
+            cout << " | 3: faster attack";
+    }
+    cout << '\n';
 
     cout.flush();
 }
@@ -137,6 +149,15 @@ int main() {
 
         while (readKey(key)) {
 
+            if (player.upgrades > 0 && key != 'q' && key != 'Q') {
+                if (chooseUpgrade(player, key)) {
+                    lastEnemyMove = lastAttack = lastSpawn = Clock::now();
+                    lastAttack -= chrono::milliseconds(player.attackBonusMs);
+                    drawGame(player, enemies);
+                }
+                continue;
+            }
+
             switch (key) {
                 case 'w':
                 case 'W':
@@ -172,6 +193,11 @@ int main() {
         if (!running)
             break;
 
+        if (player.upgrades > 0) {
+            this_thread::sleep_for(chrono::milliseconds(5));
+            continue;
+        }
+
         now = Clock::now();
 
         // Движение врагов
@@ -180,15 +206,24 @@ int main() {
             lastEnemyMove = now;
         }
 
+        if (player.hp <= 0)
+            break;
+
         // Атака
         if (chrono::milliseconds(500) <= now - lastAttack) {
             playerAttack(player, enemies);
             lastAttack = now;
+            lastAttack -= chrono::milliseconds(player.attackBonusMs);
+            if (player.upgrades > 0) {
+                drawGame(player, enemies);
+                continue;
+            }
         }
 
         // Появление врагов
         if (chrono::seconds(3) <= now - lastSpawn) {
             spawnEnemy(enemies);
+            enemies.back().hp = player.level;
             lastSpawn = now;
         }
 

@@ -17,6 +17,12 @@ struct Player {
     int x = WIDTH / 2;
     int y = HEIGHT / 2;
     int hp = 10;
+    int level = 1;
+    int xp = 0;
+    int xpNeeded = 10;
+    int upgrades = 0;
+    int bonusDamage = 0;
+    int attackBonusMs = 0;
     int kills = 0;
 };
 

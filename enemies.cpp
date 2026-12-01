@@ -1,4 +1,5 @@
 
+#include "progression.h"
 #include "game.h"
 
 // Создание противника
@@ -78,10 +79,12 @@ void playerAttack(Player& player,
 
     if (nearest != -1) {
 
+        enemies[nearest].hp -= player.bonusDamage;
         enemies[nearest].hp--;
 
         if (enemies[nearest].hp <= 0) {
             enemies.erase(enemies.begin() + nearest);
+            gainKillXp(player);
             player.kills++;
         }
     }
