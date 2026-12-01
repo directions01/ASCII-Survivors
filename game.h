@@ -7,11 +7,19 @@
 #include <cstdlib>
 #include <ctime>
 #include <cmath>
+#include <string>
 
 using namespace std;
 
-const int WIDTH = 40;
-const int HEIGHT = 18;
+extern int WIDTH;
+extern int HEIGHT;
+
+enum Hero { Mage, Archer, Swordsman };
+
+inline unsigned nextEnemyId() {
+    static unsigned id = 0;
+    return ++id;
+}
 
 struct Player {
     int x = WIDTH / 2;
@@ -24,12 +32,22 @@ struct Player {
     int bonusDamage = 0;
     int attackBonusMs = 0;
     int kills = 0;
+    Hero hero = Swordsman;
+    int maxHp = 10;
+    int range = 4;
+    int facingX = 1, facingY = 0;
+    int shots = 1;
+    int blastRadius = 2;
+    int arrowStepMs = 40;
+    int arcDegrees = 45;
+    int push = 0;
 };
 
 struct Enemy {
     int x;
     int y;
     int hp = 1;
+    unsigned id = nextEnemyId();
 };
 
 void drawGame(const Player& player,
