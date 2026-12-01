@@ -32,26 +32,21 @@ void screenSize() {
 bool smallWindow() { return WIDTH<38 || screenRows<16; }
 
 // Управление настройками терминала
-class Terminal {
-private:
+struct Terminal {
     termios oldSettings{};
 
-public:
     Terminal() {
         tcgetattr(STDIN_FILENO, &oldSettings);
 
         termios newSettings = oldSettings;
 
-        // Отключаем ожидание Enter и отображение символов
         newSettings.c_lflag &= ~(ICANON | ECHO);
-
-        // Читаем по одному символу
         newSettings.c_cc[VMIN] = 1;
         newSettings.c_cc[VTIME] = 0;
 
         tcsetattr(STDIN_FILENO, TCSANOW, &newSettings);
 
-        cout << "\033[?1049h\033[?7l\033[?25l";
+        cout << "\033[?25l";
         cout << "\033[2J";
         cout.flush();
     }
@@ -59,7 +54,7 @@ public:
     ~Terminal() {
         tcsetattr(STDIN_FILENO, TCSANOW, &oldSettings);
 
-        cout << "\033[0m\033[?25h\033[?7h\033[?1049l" << endl;
+        cout << "\033[?25h" << endl;
     }
 };
 
