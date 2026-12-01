@@ -204,3 +204,6 @@ int main() {
     cout << "\033[2J\033[H";
     cout << "===== GAME OVER =====\n";
     cout << "Your kills: " << player.kills << "\n";
+
+    return 0;
+}
